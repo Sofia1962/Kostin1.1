@@ -102,8 +102,9 @@ namespace Kostin1._1
             reservationsListBox.Items.Clear();
             foreach (var reservation in reservationManager.Reservations)
             {
-                reservationsListBox.Items.Add($"{reservation.CustomerName} - " +
-                    $"{reservation.StartTime.ToString("yyyy-MM-dd HH:mm")} - {reservation.Status}");
+                // Используем "|" как разделитель (не встречается в данных)
+                string item = $"{reservation.CustomerName}|{reservation.StartTime:yyyy-MM-dd HH:mm}|{reservation.EndTime:yyyy-MM-dd HH:mm}|{reservation.Status}";
+                reservationsListBox.Items.Add(item);
             }
         }
 
@@ -142,27 +143,24 @@ namespace Kostin1._1
                 MessageBox.Show("Выберите резервирование для удаления!");
                 return;
             }
+
             string selectedItem = reservationsListBox.SelectedItem.ToString();
-            string[] parts = selectedItem.Split(new[] { '-' }, StringSplitOptions.None);
-            if (parts.Length >= 3)
+            string[] parts = selectedItem.Split('|'); // ИСПОЛЬЗУЕМ "|"
+
+            if (parts.Length >= 2)
             {
                 string customerName = parts[0].Trim();
                 DateTime startTime;
-                if (DateTime.TryParse(parts[1].Split(' ')[0], out startTime))
+
+                if (DateTime.TryParse(parts[1], out startTime))
                 {
                     var reservationToRemove = reservationManager.Reservations.Find(r =>
                         r.CustomerName == customerName && r.StartTime == startTime);
+
                     if (reservationToRemove != null)
                     {
-                        try
-                        {
-                            reservationManager.RemoveReservation(reservationToRemove);
-                            UpdateReservationsList();
-                        }
-                        catch (Exception ex)
-                        {
-                            MessageBox.Show(ex.Message);
-                        }
+                        reservationManager.RemoveReservation(reservationToRemove);
+                        UpdateReservationsList();
                     }
                 }
             }
@@ -175,31 +173,34 @@ namespace Kostin1._1
                 MessageBox.Show("Выберите резервирование для обновления статуса!");
                 return;
             }
+
+            if (statusComboBox.SelectedItem == null)
+            {
+                MessageBox.Show("Выберите новый статус!");
+                return;
+            }
+
             string selectedItem = reservationsListBox.SelectedItem.ToString();
-            string[] parts = selectedItem.Split(new[] { '-' }, StringSplitOptions.None);
-            if (parts.Length >= 3)
+            string[] parts = selectedItem.Split('|'); // ИСПОЛЬЗУЕМ "|"
+
+            if (parts.Length >= 2)
             {
                 string customerName = parts[0].Trim();
                 DateTime startTime;
-                if (DateTime.TryParse(parts[1].Split(' ')[0], out startTime))
+
+                if (DateTime.TryParse(parts[1], out startTime))
                 {
                     var reservationToUpdate = reservationManager.Reservations.Find(r =>
                         r.CustomerName == customerName && r.StartTime == startTime);
+
                     if (reservationToUpdate != null)
                     {
                         ReservationStatus newStatus =
                             (ReservationStatus)Enum.Parse(typeof(ReservationStatus),
-                                statusComboBox.SelectedItem.ToString());
-                        try
-                        {
-                            reservationManager.UpdateReservationStatus(reservationToUpdate,
-                                newStatus);
-                            UpdateReservationsList();
-                        }
-                        catch (Exception ex)
-                        {
-                            MessageBox.Show(ex.Message);
-                        }
+                            statusComboBox.SelectedItem.ToString());
+
+                        reservationManager.UpdateReservationStatus(reservationToUpdate, newStatus);
+                        UpdateReservationsList();
                     }
                 }
             }

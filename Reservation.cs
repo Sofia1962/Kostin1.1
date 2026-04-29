@@ -22,6 +22,24 @@ namespace Kostin1._1
 
         public Reservation(string customerName, DateTime startTime, DateTime endTime)
         {
+            // Проверка на null
+            if (customerName == null)
+            {
+                throw new ArgumentNullException(nameof(customerName));
+            }
+
+            // Проверка на пустую строку или только пробелы
+            if (string.IsNullOrWhiteSpace(customerName))
+            {
+                throw new ArgumentException("Имя клиента не может быть пустым", nameof(customerName));
+            }
+
+            // Валидация времени
+            if (startTime >= endTime)
+            {
+                throw new ArgumentException("Время начала должно быть раньше времени окончания", nameof(startTime));
+            }
+
             CustomerName = customerName;
             StartTime = startTime;
             EndTime = endTime;
